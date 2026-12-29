@@ -286,10 +286,11 @@ export const DEFAULT_TOPICS: TopicItem[] = [
   {
     id: 'cyclic-sort',
     order: 9,
-    title: 'Cyclic Sort / Index Placement',
-    shortDesc: 'Place values 1..n (or 0..n-1) at their canonical index in O(n) time and O(1) space.',
-    status: 'studying',
-    statusNote: 'Currently being studied',
+    title: 'Cyclic Sort & Index Placement',
+    shortDesc:
+      'Learn how to place elements at their correct indices using in-place swapping, identify missing and duplicate numbers, and understand related cycle detection techniques.',
+    status: 'completed',
+    statusNote: '6/6 completed (100%)',
     conceptExplanation:
       'When an array contains integers strictly in the range [1, n] or [0, n-1], every value x has a deterministic home index (x - 1 or x). By swapping nums[i] to its home index until nums[i] is already home or matches a duplicate, the entire array sorts in O(n) time and O(1) space.',
     whenToUse: [

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { DEFAULT_TOPICS } from '../data/topics/topicsData';
-import { DEFAULT_PATTERNS } from '../data/patterns/twoPointersPatterns';
+import { ALL_DEFAULT_PATTERNS } from '../data/patterns';
 import { DEFAULT_PROBLEMS } from '../data/problems';
 import { addDaysIso, todayIsoDate } from '../utils/dsaHelpers';
 import type {
@@ -27,7 +27,10 @@ const STORAGE_KEYS = {
   activity: 'dsa-vault-v1:activity',
   settings: 'dsa-vault-v1:settings',
   lastStudied: 'dsa-vault-v1:last-studied',
+  cyclicSortSeeded: 'dsa-vault-v1:cyclic-sort-v1',
 };
+
+const CYCLIC_SORT_IDS = new Set(['lc-268', 'lc-448', 'lc-442', 'lc-287', 'lc-645', 'lc-41']);
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -69,25 +72,83 @@ export function createDefaultProgress(problemId?: string): ProblemProgress {
   };
 }
 
+function buildInitialTopics(): TopicItem[] {
+  const saved = readStorage<TopicItem[] | null>(STORAGE_KEYS.topics, null);
+  if (!saved) return DEFAULT_TOPICS;
+  const seeded = readStorage<boolean>(STORAGE_KEYS.cyclicSortSeeded, false);
+  if (seeded) return saved;
+  writeStorage(STORAGE_KEYS.cyclicSortSeeded, true);
+  const updatedCyclic = DEFAULT_TOPICS.find((t) => t.id === 'cyclic-sort');
+  if (!updatedCyclic) return saved;
+  return saved.map((t) =>
+    t.id === 'cyclic-sort'
+      ? {
+          ...t,
+          title: updatedCyclic.title,
+          shortDesc: updatedCyclic.shortDesc,
+          status: 'completed',
+          statusNote: '6/6 completed (100%)',
+        }
+      : t
+  );
+}
+
 function buildInitialProgressMap(): Record<string, ProblemProgress> {
   const saved = readStorage<Record<string, ProblemProgress> | null>(STORAGE_KEYS.progress, null);
-  if (saved) return saved;
   const today = todayIsoDate();
+  if (saved) {
+    let changed = false;
+    const merged = { ...saved };
+    for (const cid of CYCLIC_SORT_IDS) {
+      if (!merged[cid]) {
+        merged[cid] = {
+          status: 'solved_independently',
+          lastAttemptedAt: today,
+          attempts: 1,
+          independentSolveCount: 1,
+          neededHint: false,
+          confidence: 5,
+          revisionIntervalDays: 7,
+          nextRevisionDate: addDaysIso(today, 7),
+          recallDraftCode: '',
+          customNotes: '',
+          revisionHistory: [{ date: today, outcome: 'independent', confidence: 5 }],
+        };
+        changed = true;
+      }
+    }
+    return changed ? merged : saved;
+  }
   const initial: Record<string, ProblemProgress> = {};
   for (const p of DEFAULT_PROBLEMS) {
-    initial[p.id] = {
-      status: 'learning',
-      lastAttemptedAt: today,
-      attempts: 1,
-      independentSolveCount: 0,
-      neededHint: false,
-      confidence: 3,
-      revisionIntervalDays: 3,
-      nextRevisionDate: addDaysIso(today, 3),
-      recallDraftCode: '',
-      customNotes: '',
-      revisionHistory: [],
-    };
+    const isCyclic = CYCLIC_SORT_IDS.has(p.id);
+    initial[p.id] = isCyclic
+      ? {
+          status: 'solved_independently',
+          lastAttemptedAt: today,
+          attempts: 1,
+          independentSolveCount: 1,
+          neededHint: false,
+          confidence: 5,
+          revisionIntervalDays: 7,
+          nextRevisionDate: addDaysIso(today, 7),
+          recallDraftCode: '',
+          customNotes: '',
+          revisionHistory: [{ date: today, outcome: 'independent', confidence: 5 }],
+        }
+      : {
+          status: 'learning',
+          lastAttemptedAt: today,
+          attempts: 1,
+          independentSolveCount: 0,
+          neededHint: false,
+          confidence: 3,
+          revisionIntervalDays: 3,
+          nextRevisionDate: addDaysIso(today, 3),
+          recallDraftCode: '',
+          customNotes: '',
+          revisionHistory: [],
+        };
   }
   return initial;
 }
@@ -195,7 +256,7 @@ interface VaultContextValue {
 const VaultContext = createContext<VaultContextValue | null>(null);
 
 export function VaultProvider({ children }: { children: React.ReactNode }) {
-  const [topics, setTopics] = useState<TopicItem[]>(() => readStorage(STORAGE_KEYS.topics, DEFAULT_TOPICS));
+  const [topics, setTopics] = useState<TopicItem[]>(buildInitialTopics);
   const [customPatterns, setCustomPatterns] = useState<PatternItem[]>(() => readStorage(STORAGE_KEYS.patterns, []));
   const [customProblems, setCustomProblems] = useState<ProblemItem[]>(() =>
     readStorage(STORAGE_KEYS.customProblems, [])
@@ -308,7 +369,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => writeStorage(STORAGE_KEYS.activity, activity), [activity]);
   useEffect(() => writeStorage(STORAGE_KEYS.lastStudied, lastStudied), [lastStudied]);
 
-  const patterns: PatternItem[] = [...DEFAULT_PATTERNS, ...customPatterns];
+  const patterns: PatternItem[] = [...ALL_DEFAULT_PATTERNS, ...customPatterns];
 
   const problems: ProblemItem[] = [
     ...DEFAULT_PROBLEMS.filter((p) => !deletedProblemIds.includes(p.id)).map((p) => ({

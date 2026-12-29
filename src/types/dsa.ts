@@ -1,6 +1,7 @@
 export type NavSection =
   | 'dashboard'
   | 'roadmap'
+  | 'cyclic-sort'
   | 'patterns'
   | 'problems'
   | 'playground'
@@ -191,6 +192,12 @@ export interface TraceStep {
   waterPerIndex?: number[]; // Trapping Rain Water
   activeWaterBounds?: { left: number; right: number; height: number } | null; // Container With Most Water
   dnfRegions?: { low: number; mid: number; high: number } | null; // Sort Colors
+  swapSnapshot?: {
+    from: number;
+    to: number;
+    before: (number | string)[];
+    after: (number | string)[];
+  } | null;
   linkedList?: {
     nodes: LinkedListNodeVis[];
     cycleEntryIndex: number | null;

@@ -356,7 +356,25 @@ export const TraceCanvas: React.FC<{
         </div>
       )}
 
-      {/* 3. Pointer / Region Indicators */}
+      {/* 3. Pointer / Region Indicators & Before/After Swap State */}
+      {step.swapSnapshot && (
+        <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono py-2 px-3 rounded-md bg-zinc-100/80 dark:bg-[#151a26] border border-zinc-200 dark:border-[#242c3e]">
+          <span className="text-zinc-500 dark:text-zinc-400">
+            Before Swap ({step.swapSnapshot.from} ↔ {step.swapSnapshot.to}):{' '}
+            <strong className="text-zinc-800 dark:text-zinc-200">
+              [{step.swapSnapshot.before.join(', ')}]
+            </strong>
+          </span>
+          <span className="text-amber-500 font-bold">→</span>
+          <span className="text-zinc-500 dark:text-zinc-400">
+            After Swap:{' '}
+            <strong className="text-emerald-700 dark:text-emerald-300">
+              [{step.swapSnapshot.after.join(', ')}]
+            </strong>
+          </span>
+        </div>
+      )}
+
       {step.dnfRegions && step.array && (
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-mono font-medium">
           <span className="text-rose-600 dark:text-rose-300">

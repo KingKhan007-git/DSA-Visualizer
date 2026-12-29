@@ -10,6 +10,7 @@ import { PlaygroundPage } from './pages/PlaygroundPage';
 import { RevisionCenterPage } from './pages/RevisionCenterPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { NotesPage } from './pages/NotesPage';
+import { CyclicSortModulePage } from './pages/CyclicSortModulePage';
 import { VisualizerWorkspace } from './components/VisualizerWorkspace';
 
 function VaultAppShell() {
@@ -86,6 +87,10 @@ function VaultAppShell() {
           onSelectTopic={setSelectedTopicId}
           onOpenProblem={(id, mode) => handleOpenProblem(id, mode, false)}
           onNavigate={handleNavigate}
+        />
+      ) : activeSection === 'cyclic-sort' ? (
+        <CyclicSortModulePage
+          onOpenProblemWorkspace={(id, mode) => handleOpenProblem(id, mode, false)}
         />
       ) : activeSection === 'patterns' ? (
         <PatternsPage

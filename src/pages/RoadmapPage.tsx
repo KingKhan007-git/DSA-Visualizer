@@ -132,6 +132,14 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
                 Explore 7 Patterns
               </button>
             )}
+            {activeTopic.id === 'cyclic-sort' && (
+              <button
+                onClick={() => onNavigate('cyclic-sort')}
+                className="px-3 py-1.5 rounded-md text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Open Cyclic Sort Module
+              </button>
+            )}
           </div>
         </div>
 

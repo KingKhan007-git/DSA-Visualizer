@@ -12,6 +12,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  Repeat,
   Search,
   StickyNote,
   Sun,
@@ -35,6 +36,7 @@ interface VaultLayoutProps {
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'roadmap', label: 'Learning Roadmap', icon: Map },
+  { id: 'cyclic-sort', label: 'Cyclic Sort', icon: Repeat },
   { id: 'patterns', label: 'DSA Patterns', icon: Compass },
   { id: 'problems', label: 'Problems Library', icon: ListChecks },
   { id: 'playground', label: 'Visual Playground', icon: FlaskConical },

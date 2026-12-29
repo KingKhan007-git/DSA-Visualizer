@@ -9,6 +9,16 @@ import {
   traceLc881,
 } from './two-pointers/linkedListMergePartitionTracers';
 import { traceLc15, traceLc16, traceLc18 } from './two-pointers/kSumTracers';
+import {
+  traceLc268,
+  traceLc287,
+  traceLc41,
+  traceLc442,
+  traceLc448,
+  traceLc645,
+  traceStandardCyclic0ToNMinus1,
+  traceStandardCyclic1ToN,
+} from './cyclic-sort/cyclicSortTracers';
 
 export function generateProblemTrace(problemId: string, input: Record<string, unknown>): TraceStep[] {
   const nums = Array.isArray(input.nums) ? (input.nums as number[]) : [2, 7, 11, 15];
@@ -57,8 +67,24 @@ export function generateProblemTrace(problemId: string, input: Record<string, un
       return traceLc881(nums, target);
     case 'lc-42':
       return traceLc42(nums);
+    // Cyclic Sort & Index Placement + Floyd LC 287
+    case 'standard-1-to-n':
+      return traceStandardCyclic1ToN(nums);
+    case 'standard-0-to-n-1':
+      return traceStandardCyclic0ToNMinus1(nums);
+    case 'lc-268':
+      return traceLc268(nums);
+    case 'lc-448':
+      return traceLc448(nums);
+    case 'lc-442':
+      return traceLc442(nums);
+    case 'lc-287':
+      return traceLc287(nums);
+    case 'lc-645':
+      return traceLc645(nums);
+    case 'lc-41':
+      return traceLc41(nums);
     default:
-      // Fallback for custom-added problems: run opposite-direction trace on nums
       return traceLc167(nums, target);
   }
 }
