@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
   Check,
+  ChevronDown,
+  ChevronRight,
   Edit3,
   ExternalLink,
   Plus,
   Trash2,
-  AlertTriangle,
 } from 'lucide-react';
 import { useVault } from '../store/vaultStore';
 import { Card, DifficultyBadge, ProblemStatusBadge, TopicStatusBadge } from '../components/StatusBadges';
@@ -49,6 +51,7 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
   const [editTitle, setEditTitle] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [editConcept, setEditConcept] = useState('');
+  const [expandedConceptTopics, setExpandedConceptTopics] = useState<Record<string, boolean>>({});
 
   const activeTopic = selectedTopicId ? topics.find((t) => t.id === selectedTopicId) : null;
 
@@ -86,6 +89,12 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
   if (activeTopic) {
     const relatedProblems = problems.filter((p) => p.topicId === activeTopic.id);
     const note = topicNotes[activeTopic.id];
+    const isConceptOpen = Boolean(expandedConceptTopics[activeTopic.id]);
+    const toggleConcept = () =>
+      setExpandedConceptTopics((prev) => ({
+        ...prev,
+        [activeTopic.id]: !prev[activeTopic.id],
+      }));
 
     return (
       <div className="space-y-5">
@@ -143,6 +152,35 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
           </div>
         </div>
 
+        {/* Collapsible Concept, Approaches & Reference Java Template */}
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={toggleConcept}
+            aria-expanded={isConceptOpen}
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-zinc-200 dark:border-[#202634] bg-white dark:bg-[#131720] hover:bg-zinc-50 dark:hover:bg-[#171c28] text-left transition-colors"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              {isConceptOpen ? (
+                <ChevronDown className="w-4 h-4 text-blue-500 shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              )}
+              <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Concept, Approaches & Reference Java Template
+              </span>
+            </div>
+            <div className="flex items-center gap-3 shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="hidden sm:inline font-mono">
+                {activeTopic.timeComplexity} • {activeTopic.spaceComplexity}
+              </span>
+              <span className="text-blue-600 dark:text-blue-400 font-medium">
+                {isConceptOpen ? 'Hide' : 'Show'}
+              </span>
+            </div>
+          </button>
+
+          {isConceptOpen && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <Card className="lg:col-span-7 p-5 space-y-4">
             <div>
@@ -258,6 +296,8 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
               </p>
             </div>
           </Card>
+        </div>
+          )}
         </div>
 
         {/* Related LeetCode Questions */}
